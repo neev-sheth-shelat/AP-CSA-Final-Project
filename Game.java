@@ -189,6 +189,8 @@ public class Game {
                 }
             }
         }
+
+        p1.setScore(p1.getScore() + (10 * p1.getHealth())); // Final score calculation adds 10 for every health point remaining
         
         System.out.println("Game Over! Final Score: " + p1.getScore());
         

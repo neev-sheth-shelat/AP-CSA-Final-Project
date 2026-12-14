@@ -11,7 +11,7 @@ public class Player {
         r = startRow;
         c = startCol;
         score = 0;
-        health = 3;
+        health = 2;
         inventory = new ArrayList<String>();
     }
     
