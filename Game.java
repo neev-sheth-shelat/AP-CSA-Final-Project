@@ -1,11 +1,30 @@
 import java.util.Scanner;
-// import com.google.gson.Gson;
 import com.google.gson.Gson;
 import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.File;
 
 public class Game {
     public static void main(String[] args) {
-        Player p1 = new Player(0, 0);
+        Player p1 = null;
+    File saveFile = new File("savegame.json");
+
+    // Check if a save file already exists
+    if (saveFile.exists()) {
+        System.out.println("Saved game found! Loading your progress...");
+        try (FileReader reader = new FileReader("savegame.json")) {
+            Gson gson = new Gson();
+            // Convert the JSON text back into a live Player object
+            p1 = gson.fromJson(reader, Player.class);
+            System.out.println("Game loaded successfully!");
+        } catch (Exception e) {
+            System.out.println("Error loading save file: " + e.getMessage());
+            p1 = new Player(0, 0); // Fallback to a new player if something goes wrong
+        }
+    } else {
+        System.out.println("No save file found. Starting a brand new game!");
+        p1 = new Player(0, 0); // Standard new player setup
+    }
         
         // Initialize a 5x5 board
         Tile[][] board = new Tile[5][5];
