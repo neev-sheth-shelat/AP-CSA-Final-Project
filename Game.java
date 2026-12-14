@@ -84,7 +84,7 @@ public class Game {
 
         // Randomly place 3 Traps
         int trapsPlaced = 0;
-        while (trapsPlaced < 3) {
+        while (trapsPlaced < 6) {
             int randR = (int)(Math.random() * board.length);
             int randC = (int)(Math.random() * board[0].length);
             
@@ -95,7 +95,7 @@ public class Game {
                 trapsPlaced++;
             }
         }
-        board[4][4] = new Escape(); // escape point
+        //board[4][4] = new Escape(); // escape point
 
         //Scanner scan = new Scanner(System.in);
         boolean playing = true;
@@ -114,6 +114,18 @@ public class Game {
                 }
                 System.out.println(); // Move to the next line after each row
             }
+
+            int trapsNearby = 0;
+            int pr = p1.getRow();
+            int pc = p1.getCol();
+            
+            // Check Up, Down, Left, Right while preventing ArrayOutOfBounds errors
+            if (pr > 0 && board[pr-1][pc] instanceof Trap) trapsNearby++;
+            if (pr < board.length - 1 && board[pr+1][pc] instanceof Trap) trapsNearby++;
+            if (pc > 0 && board[pr][pc-1] instanceof Trap) trapsNearby++;
+            if (pc < board[0].length - 1 && board[pr][pc+1] instanceof Trap) trapsNearby++;
+            
+            System.out.println("Radar: " + trapsNearby + " traps adjacent to your position.");
 
             System.out.println("Move (w/a/s/d) or quit (q): ");
             String move = scan.nextLine();
@@ -158,6 +170,9 @@ public class Game {
             // Trigger the tile interaction where the player just landed 
             board[p1.getRow()][p1.getCol()].interact(p1);
 
+            if (board[p1.getRow()][p1.getCol()] instanceof Trap) {
+            board[p1.getRow()][p1.getCol()] = new Tile("[T]");
+            }
             // If the player steps on a coin, remove it from the board
             if (board[p1.getRow()][p1.getCol()] instanceof Coin) {
                 board[p1.getRow()][p1.getCol()] = new Tile("[ ]"); // Replaces the coin with an empty tile
