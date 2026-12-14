@@ -63,4 +63,8 @@ public class Player {
     public void addToInventory(String item){
         inventory.add(item);
     }
+
+    public ArrayList<String> getInventory(){
+        return inventory;
+    }
 }

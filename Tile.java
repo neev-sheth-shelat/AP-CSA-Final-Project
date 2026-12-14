@@ -1,12 +1,22 @@
 public class Tile {
-    private String symbol; 
+    private String symbol;  
+    private boolean isRevealed; // New attribute to track if the tile has been revealed 
     
     public Tile(String symbol) {
         this.symbol = symbol;
+        this.isRevealed = false;
     }
 
     public String getSymbol() {
         return symbol;
+    }
+
+    public boolean isRevealed() {
+        return isRevealed;
+    }
+
+    public void setRevealed(boolean revealed) {
+        isRevealed = revealed;
     }
 
     public void setSymbol(String symbol) {
