@@ -1,4 +1,7 @@
 import java.util.Scanner;
+// import com.google.gson.Gson;
+import com.google.gson.Gson;
+import java.io.FileWriter;
 
 public class Game {
     public static void main(String[] args) {
@@ -82,5 +85,19 @@ public class Game {
         System.out.println("Game Over! Final Score: " + p1.getScore());
         
         // TODO: Add Gson library code here to save the p1 object to a .json file.
+        
+        System.out.println("Saving game...");
+        Gson gson = new Gson();
+
+        // We are saving the Player object (p1) to a file named savegame.json
+        try (FileWriter writer = new FileWriter("savegame.json")) {
+            gson.toJson(p1, writer);
+            System.out.println("Game saved successfully to savegame.json!");
+        } catch (Exception e) {
+            System.out.println("Error saving game: " + e.getMessage());
+        }
     }
 }
+
+// javac -cp '.;gson-2.15.0.jar' Game.java
+// java -cp '.;gson-2.15.0.jar' Game

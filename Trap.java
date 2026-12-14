@@ -5,7 +5,7 @@ public class Trap extends Tile{
 
      @Override
     public void interact(Player p) {
-        p.setHealth(p.getHealth() - 10); 
+        p.setHealth(p.getHealth() - 1); 
         p.addToInventory("Trap");
 
         System.out.println("You triggered a trap!");
