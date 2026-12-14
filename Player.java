@@ -1,11 +1,11 @@
 import java.util.ArrayList;
 
 public class Player {
-    int r; // row position on the grid
-    int c; // column position on the grid
-    int score;
-    int health;
-    ArrayList<String> inventory;
+    private int r; // row position on the grid
+    private int c; // column position on the grid
+    private int score;
+    private int health;
+    private ArrayList<String> inventory;
 
     public Player(int startRow, int startCol) {
         r = startRow;
@@ -15,7 +15,13 @@ public class Player {
         inventory = new ArrayList<String>();
     }
     
-   
+   public int getRow() {
+        return r;
+    }
+
+    public int getCol(){
+        return c;
+    }
     public void moveUp()
     {
         r--;
@@ -23,6 +29,15 @@ public class Player {
 
     public void moveDown(){
         r++;
+    }
+
+    public void moveLeft()
+    {
+        c--;
+    }
+
+    public void moveRight(){
+        c++;
     }
 
     public void printStats(){

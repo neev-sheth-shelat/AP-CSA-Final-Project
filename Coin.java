@@ -12,6 +12,6 @@ public class Coin extends Tile {
         System.out.println("You found a coin!");
         
         // Changes the symbol to empty so the player can't collect it twice
-        this.symbol = "[ ]"; 
+        this.setSymbol("[ ]"); 
     }
 }

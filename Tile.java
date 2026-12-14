@@ -1,5 +1,5 @@
 public class Tile {
-    String symbol; 
+    private String symbol; 
     
     public Tile(String symbol) {
         this.symbol = symbol;
@@ -7,6 +7,10 @@ public class Tile {
 
     public String getSymbol() {
         return symbol;
+    }
+
+    public void setSymbol(String symbol) {
+        this.symbol = symbol;
     }
 
     // Subclasses will override this method to do different things
