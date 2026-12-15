@@ -6,12 +6,14 @@ public class Coin extends Tile {
 
     @Override
     public void interact(Player p) {
-        p.setScore(p.getScore() + 10); 
-        p.addToInventory("Coin");
-
-        System.out.println("You found a coin!");
-        
-        // Changes the symbol to empty so the player can't collect it twice
-        this.setSymbol("[ ]"); 
+        if (!isRevealed()) {
+            p.setScore(p.getScore() + 10); 
+            p.addToInventory("Coin");
+            System.out.println("You found a coin!");
+            
+            // Hide the symbol and mark as collected so it cannot be picked up twice
+            this.setSymbol("[ ]"); 
+            setRevealed(true);
+        }
     }
 }

@@ -1,6 +1,6 @@
 public class Trap extends Tile{
     public Trap() {
-        super("[ ]"); // Sets the symbol for the board to [T]
+        super("[ ]"); // Sets the symbol to empty so the player can't see it until they step on it
     }
 
      @Override

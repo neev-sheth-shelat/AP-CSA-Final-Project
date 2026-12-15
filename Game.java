@@ -28,7 +28,7 @@ public class Game {
                 }
 
                 // If dead, OR has escape, OR reached the 3-coin win condition
-                if (p1.getHealth() <= 0 || hasEscape || p1.getScore() >= 3) {
+                if (p1.getHealth() <= 0 || hasEscape || p1.getScore() >= 30) {
                     System.out.println("Previous save shows a completed game (Won or 0 lives).");
                     System.out.println("Automatically generating a brand new game!");
                     p1 = new Player(0, 0);
@@ -65,39 +65,39 @@ public class Game {
             }
         }
 
-        // Place some items manually to test
         // Place the Escape tile at a fixed position
         board[4][4] = new Escape();
 
-        // Randomly place 3 Coins
+       // Randomly place remaining uncollected Coins (3 total minus already collected)
+        int coinsToPlace = 3 - (p1.getScore() / 10);
         int coinsPlaced = 0;
-        while (coinsPlaced < 3) {
+        while (coinsPlaced < coinsToPlace) {
             int randR = (int)(Math.random() * board.length);
             int randC = (int)(Math.random() * board[0].length);
             
-            // Ensure we don't spawn on the player (0,0), the escape (4,4), or overwrite an existing Coin
-            if ((randR != 0 || randC != 0) && (randR != 4 || randC != 4) && !(board[randR][randC] instanceof Coin)) {
+            // Don't spawn on the player's current position, the escape (4,4), or an existing Coin
+            if ((randR != p1.getRow() || randC != p1.getCol()) && (randR != 4 || randC != 4) && !(board[randR][randC] instanceof Coin)) {
                 board[randR][randC] = new Coin();
                 coinsPlaced++;
             }
         }
 
-        // Randomly place 3 Traps
+        // Randomly place 4 Traps
         int trapsPlaced = 0;
-        while (trapsPlaced < 6) {
+        while (trapsPlaced < 7) {
             int randR = (int)(Math.random() * board.length);
             int randC = (int)(Math.random() * board[0].length);
             
-            // Ensure we don't spawn on the player, escape, an existing Coin, or an existing Trap
-            if ((randR != 0 || randC != 0) && (randR != 4 || randC != 4) && 
+            // Don't spawn on the player's current position, escape, an existing Coin, or an existing Trap
+            if ((randR != p1.getRow() || randC != p1.getCol()) && (randR != 4 || randC != 4) && 
                 !(board[randR][randC] instanceof Coin) && !(board[randR][randC] instanceof Trap)) {
                 board[randR][randC] = new Trap();
                 trapsPlaced++;
             }
         }
-        //board[4][4] = new Escape(); // escape point
+   
 
-        //Scanner scan = new Scanner(System.in);
+     
         boolean playing = true;
 
         // The Main Game Loop
@@ -115,86 +115,68 @@ public class Game {
                 System.out.println(); // Move to the next line after each row
             }
 
+           p1.printStats();
+
             int trapsNearby = 0;
             int pr = p1.getRow();
             int pc = p1.getCol();
             
-            // Check Up, Down, Left, Right while preventing ArrayOutOfBounds errors
-            if (pr > 0 && board[pr-1][pc] instanceof Trap) trapsNearby++;
-            if (pr < board.length - 1 && board[pr+1][pc] instanceof Trap) trapsNearby++;
-            if (pc > 0 && board[pr][pc-1] instanceof Trap) trapsNearby++;
-            if (pc < board[0].length - 1 && board[pr][pc+1] instanceof Trap) trapsNearby++;
+            // Check Up, Down, Left, Right for unrevealed traps only
+            if (pr > 0 && board[pr-1][pc] instanceof Trap && !board[pr-1][pc].isRevealed()) trapsNearby++;
+            if (pr < board.length - 1 && board[pr+1][pc] instanceof Trap && !board[pr+1][pc].isRevealed()) trapsNearby++;
+            if (pc > 0 && board[pr][pc-1] instanceof Trap && !board[pr][pc-1].isRevealed()) trapsNearby++;
+            if (pc < board[0].length - 1 && board[pr][pc+1] instanceof Trap && !board[pr][pc+1].isRevealed()) trapsNearby++;
             
             System.out.println("Radar: " + trapsNearby + " traps adjacent to your position.");
-
             System.out.println("Move (w/a/s/d) or quit (q): ");
             String move = scan.nextLine();
 
-            if(move.equals("q")) {
+            boolean moved = false;
+
+            if (move.equals("q")) {
                 playing = false;
-            } 
-            
-            else if (move.equals("d")) {
-                // increase p1.c by 1, but make sure it doesn't go out of bounds
-                if(p1.getCol() < board[0].length - 1){
+            } else if (move.equals("d")) {
+                if (p1.getCol() < board[0].length - 1) {
                     p1.moveRight();
+                    moved = true;
                 } else {
                     System.out.println("You can't move right!");
                 }
-            }
-            else if (move.equals("a")) {
-                // decrease p1.c by 1, but make sure it doesn't go out of bounds
-                if(p1.getCol() > 0){
+            } else if (move.equals("a")) {
+                if (p1.getCol() > 0) {
                     p1.moveLeft();
+                    moved = true;
                 } else {
                     System.out.println("You can't move left!");
                 }
-            }
-            else if (move.equals("w")) {
-                // decrease p1.r by 1, but make sure it doesn't go out of bounds
-                if(p1.getRow() > 0){
+            } else if (move.equals("w")) {
+                if (p1.getRow() > 0) {
                     p1.moveUp();
+                    moved = true;
                 } else {
                     System.out.println("You can't move up!");
                 }
-            }
-            else if (move.equals("s")) {
-                // increase p1.r by 1, but make sure it doesn't go out of bounds
-                if(p1.getRow() < board.length - 1){
+            } else if (move.equals("s")) {
+                if (p1.getRow() < board.length - 1) {
                     p1.moveDown();
+                    moved = true;
                 } else {
                     System.out.println("You can't move down!");
                 }
+            } else {
+                System.out.println("Invalid input! Use w, a, s, d, or q.");
             }
 
-            // Trigger the tile interaction where the player just landed 
-            board[p1.getRow()][p1.getCol()].interact(p1);
-
-            if (board[p1.getRow()][p1.getCol()] instanceof Trap) {
-            board[p1.getRow()][p1.getCol()] = new Tile("[T]");
-            }
-            // If the player steps on a coin, remove it from the board
-            if (board[p1.getRow()][p1.getCol()] instanceof Coin) {
-                board[p1.getRow()][p1.getCol()] = new Tile("[ ]"); // Replaces the coin with an empty tile
-            }
-
-            // Check if they are standing on the Escape point
-            if (board[p1.getRow()][p1.getCol()] instanceof Escape) {
-                if (p1.getScore() >= 30) { // Assuming 3 coins total on the board for now
-                    System.out.println("You collected all the coins and reached the exit! YOU WIN!");
-                    p1.addToInventory("Escape");
-                    break;
-                } else {
-                    System.out.println("The exit is locked! You must collect all coins first.");
+            // Trigger polymorphic tile interaction only when the player actually moves
+            if (moved) {
+                board[p1.getRow()][p1.getCol()].interact(p1);
+                if (p1.getInventory().contains("Escape")) {
+                    playing = false;
                 }
             }
         }
-
-        p1.setScore(p1.getScore() + (10 * p1.getHealth())); // Final score calculation adds 10 for every health point remaining
         
         System.out.println("Game Over! Final Score: " + p1.getScore());
-        
-        // TODO: Add Gson library code here to save the p1 object to a .json file.
         
         System.out.println("Saving game...");
         Gson gson = new Gson();
@@ -206,8 +188,11 @@ public class Game {
         } catch (Exception e) {
             System.out.println("Error saving game: " + e.getMessage());
         }
+
+        scan.close();
     }
 }
 
 // javac -cp '.;gson-2.15.0.jar' Game.java
 // java -cp '.;gson-2.15.0.jar' Game
+
