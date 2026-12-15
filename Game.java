@@ -82,7 +82,7 @@ public class Game {
             }
         }
 
-        // Randomly place 4 Traps
+        // Randomly place 7 Traps
         int trapsPlaced = 0;
         while (trapsPlaced < 7) {
             int randR = (int)(Math.random() * board.length);
