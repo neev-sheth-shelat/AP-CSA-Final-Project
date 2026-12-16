@@ -6,7 +6,7 @@ import java.io.File;
 
 public class Game {
     public static void main(String[] args) {
-        // Move the Scanner to the very top so we can use it for the load prompt
+        // Make a scanner at the top for user input
         Scanner scan = new Scanner(System.in); 
         Player p1 = null;
         File saveFile = new File("savegame.json");
@@ -15,6 +15,10 @@ public class Game {
             try (FileReader reader = new FileReader("savegame.json")) {
                 Gson gson = new Gson();
                 p1 = gson.fromJson(reader, Player.class);
+
+                if (p1 == null) {
+                    throw new Exception("Save file is empty or corrupted.");
+                }
                 
                 // 1. Check if the game is already over (0 lives or won)
                 boolean hasEscape = false;
@@ -27,8 +31,8 @@ public class Game {
                     }
                 }
 
-                // If dead, OR has escape, OR reached the 3-coin win condition
-                if (p1.getHealth() <= 0 || hasEscape || p1.getScore() >= 30) {
+                // If dead, OR has escape
+                if (p1.getHealth() <= 0 || hasEscape) {
                     System.out.println("Previous save shows a completed game (Won or 0 lives).");
                     System.out.println("Automatically generating a brand new game!");
                     p1 = new Player(0, 0);
@@ -122,14 +126,14 @@ public class Game {
             int pc = p1.getCol();
             
             // Check Up, Down, Left, Right for unrevealed traps only
-            if (pr > 0 && board[pr-1][pc] instanceof Trap && !board[pr-1][pc].isRevealed()) trapsNearby++;
-            if (pr < board.length - 1 && board[pr+1][pc] instanceof Trap && !board[pr+1][pc].isRevealed()) trapsNearby++;
-            if (pc > 0 && board[pr][pc-1] instanceof Trap && !board[pr][pc-1].isRevealed()) trapsNearby++;
-            if (pc < board[0].length - 1 && board[pr][pc+1] instanceof Trap && !board[pr][pc+1].isRevealed()) trapsNearby++;
+            if (pr > 0 && board[pr-1][pc].isActiveHazard()) trapsNearby++;
+            if (pr < board.length - 1 && board[pr+1][pc].isActiveHazard()) trapsNearby++;
+            if (pc > 0 && board[pr][pc-1].isActiveHazard()) trapsNearby++;
+            if (pc < board[0].length - 1 && board[pr][pc+1].isActiveHazard()) trapsNearby++;
             
             System.out.println("Radar: " + trapsNearby + " traps adjacent to your position.");
             System.out.println("Move (w/a/s/d) or quit (q): ");
-            String move = scan.nextLine();
+            String move = scan.nextLine().trim().toLowerCase();
 
             boolean moved = false;
 
@@ -167,10 +171,10 @@ public class Game {
                 System.out.println("Invalid input! Use w, a, s, d, or q.");
             }
 
-            // Trigger polymorphic tile interaction only when the player actually moves
+            // Run polymorphic tile interaction when the player moves
             if (moved) {
                 board[p1.getRow()][p1.getCol()].interact(p1);
-                if (p1.getInventory().contains("Escape")) {
+                if (p1.getInventory() != null && p1.getInventory().contains("Escape")) {
                     playing = false;
                 }
             }

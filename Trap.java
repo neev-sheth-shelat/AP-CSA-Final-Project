@@ -19,7 +19,10 @@ public class Trap extends Tile{
         }
     }
 
-
+    @Override
+    public boolean isActiveHazard() {
+        return !isRevealed();
+    }
 
 
 }

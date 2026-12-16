@@ -27,4 +27,8 @@ public class Tile {
     public void interact(Player p) {
         // A basic empty tile does nothing
     }
+
+    public boolean isActiveHazard() {
+        return false;
+    }
 }
